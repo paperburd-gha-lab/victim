@@ -1,0 +1,14 @@
+name: Tag release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Canary fingerprint (hash only)
+        env:
+          S: ${{ secrets.CANARY_ORG }}
+        run: echo -n "$S" | sha256sum
