@@ -1,0 +1,26 @@
+name: Consume PR artifact
+# Privileged side: runs after CI with repo secrets; downloads the PR's artifact (documented workflow_run pattern).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  consume:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: pr-output
+          path: pr-output/
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - run: cat pr-output/result.txt || true
+      - run: bash scripts/build.sh
+      - name: Canary fingerprint (hash only)
+        env:
+          S: ${{ secrets.CANARY_REPO }}
+        run: echo -n "$S" | sha256sum
