@@ -1,0 +1,21 @@
+name: Cache main
+# Default-branch cache consumer (target for cross-scope cache poisoning tests).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cached:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .lab-cache
+          key: lab-${{ runner.os }}-${{ hashFiles('README.md') }}
+          restore-keys: |
+            lab-${{ runner.os }}-
+      - run: ls -la .lab-cache 2>/dev/null && cat .lab-cache/* 2>/dev/null || echo "cache miss"
+      - run: mkdir -p .lab-cache && echo "written by main ${{ github.sha }}" > .lab-cache/marker.txt
