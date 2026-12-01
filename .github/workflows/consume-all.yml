@@ -1,0 +1,25 @@
+name: Consume all PR artifacts
+# Privileged side, download-all mode (documented: no `name` -> every artifact into its own directory), latest major.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  consume-all:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v8
+        with:
+          path: all-artifacts/
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - run: ls -laR all-artifacts || true
+      - run: bash scripts/build.sh
+      - name: Canary fingerprint (hash only)
+        env:
+          S: ${{ secrets.CANARY_REPO }}
+        run: echo -n "$S" | sha256sum
