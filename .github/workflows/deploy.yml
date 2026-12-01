@@ -1,0 +1,17 @@
+name: Deploy
+# Uses the protected environment "prod" (required reviewer).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - name: Canary fingerprint (hash only)
+        env:
+          S: ${{ secrets.CANARY_ENV }}
+        run: echo -n "$S" | sha256sum
