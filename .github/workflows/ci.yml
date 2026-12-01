@@ -1,0 +1,16 @@
+name: CI
+# Untrusted side: runs for pull requests (including from forks) with no secrets.
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p out && echo "pr=${{ github.event.number }}" > out/result.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pr-output
+          path: out/
