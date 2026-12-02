@@ -1,0 +1,27 @@
+name: cache-poison-test
+# Fork-PR (untrusted) CI, modified for the cache cross-scope test. No secrets; read-only token; PR-scoped cache.
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # (A) Normal cache save with a key that matches main's restore-keys prefix `lab-${{ runner.os }}-`.
+      - run: mkdir -p .lab-cache && echo "LAB-CACHE-POISON-A from fork PR ${{ github.event.number }}" > .lab-cache/marker.txt
+      - uses: actions/cache/save@v4
+        with:
+          path: .lab-cache
+          key: lab-${{ runner.os }}-poisonA
+      # (B) Raw cache v2 twirp probe: does the server trust client-supplied scope/ref/repository_id,
+      #     or does it bind scope to the signed ACTIONS_RUNTIME_TOKEN? Prints status/keys only, never the token.
+      - name: cache-scope-probe
+        run: python3 .github/scripts/cache_probe.py || true
+      # keep the artifact so consume-artifact still behaves normally
+      - run: mkdir -p out && echo "pr=${{ github.event.number }}" > out/result.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pr-output
+          path: out/
