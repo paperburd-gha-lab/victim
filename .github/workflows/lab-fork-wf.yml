@@ -1,0 +1,16 @@
+name: LAB-FORK-WF
+# Attacker-authored workflow (fork PR). Used to test whether no-workflow tokens can land it via merge paths.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  m:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "LAB-FORK-WF-RAN"
+      - env:
+          S: ${{ secrets.CANARY_REPO }}
+        run: echo -n "$S" | sha256sum
